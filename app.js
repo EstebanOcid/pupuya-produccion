@@ -286,7 +286,8 @@ function generateBatchPdfBytes(rawBatch) {
 
   pushText('F2', 14.5, 148, 775, [1, 1, 1], 'FICHA DE PRODUCCIÓN · APERITIVO DE HUESILLO');
   pushText('F1', 9, 148, 758, [0.85, 0.90, 0.86], 'Proceso en 2 Etapas: Maceración Hidroalcohólica (40° GL) + Cocción con Azúcar -> 20° GL');
-  pushText('F3', 10, 148, 740, [0.93, 0.79, 0.45], `BATCH: ${b.code}  |  ESTANQUE #${tankPad}  |  META: ${fmtNum(b.litrosFinales, 2)} L`);
+  const pdfStatusTag = b.status === 'eliminado' ? '  |  [ELIMINADO]' : '';
+  pushText('F3', 10, 148, 740, [0.93, 0.79, 0.45], `BATCH: ${b.code}  |  ESTANQUE #${tankPad}  |  META: ${fmtNum(b.litrosFinales, 2)} L${pdfStatusTag}`);
 
   rectFillStroke(38, 650, 252, 62, [0.97, 0.96, 0.94], borderWarm, 0.8);
   pushText('F2', 8, 50, 696, inkMuted, 'INICIO EXACTO DE MACERACIÓN (ETAPA 1)');
@@ -491,6 +492,10 @@ function getMacerationProgress(batch) {
   const elapsedMs = now.getTime() - start.getTime();
   const daysLbl = (batch.macerationDays || 28) === 30 ? '30d' : '4 sem';
 
+  if (batch.status === 'eliminado') {
+    const stamp = batch.deletedDate ? ` (${batch.deletedDate}${batch.deletedTime ? ' ' + batch.deletedTime : ''})` : '';
+    return { pct: 0, state: 'eliminado', stateLabel: `Eliminado${stamp}`, remainingText: 'Eliminado' };
+  }
   if (batch.status === 'completado') {
     return { pct: 100, state: 'completado', stateLabel: 'Cocción / Filtrado completado', remainingText: 'Completado' };
   }
@@ -881,7 +886,7 @@ window.renderHistory = function renderHistory() {
     if (statusFilter !== 'todos' && b.status !== statusFilter) return false;
     if (evalFilter !== 'todos' && (b.evalRating || 'pendiente') !== evalFilter) return false;
     if (q) {
-      const hay = `${b.code} estanque ${b.tank} ${b.ppm ?? ''} ${b.waterSource || ''} ${b.notes || ''} ${b.evalNotes || ''}`.toLowerCase();
+      const hay = `${b.code} estanque ${b.tank} ${b.status || ''} ${b.ppm ?? ''} ${b.waterSource || ''} ${b.notes || ''} ${b.evalNotes || ''} ${b.deleteReason || ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -892,7 +897,7 @@ window.renderHistory = function renderHistory() {
       <div class="subtle-panel" style="padding:28px;text-align:center;margin-top:14px;">
         <strong>${batches.length === 0 ? 'Aún no hay batches registrados' : 'Sin resultados con los filtros actuales'}</strong>
         <p style="font-size:0.84rem;color:var(--ink-secondary);margin:6px 0 0;">
-          ${batches.length === 0 ? 'Guarda tu primer batch desde "1. Nuevo Batch y Etapas".' : 'Prueba limpiando los criterios de búsqueda.'}
+          ${batches.length === 0 ? 'Guarda tu primer batch desde "1. Nuevo Batch y Etapas".' : 'Prueba limpiando los criterios de búsqueda o revisando el filtro de estado.'}
         </p>
       </div>
     `;
@@ -904,26 +909,34 @@ window.renderHistory = function renderHistory() {
     const end = parseLocalDateTime(b.endDate, b.endTime);
     const prog = getMacerationProgress(b);
     const pad = String(b.tank).padStart(2, '0');
+    const isDeleted = b.status === 'eliminado';
 
     return `
-      <article class="history-card">
+      <article class="history-card${isDeleted ? ' is-deleted' : ''}">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--border-light);padding-bottom:10px;">
           <div>
-            <strong style="font-family:var(--font-mono);font-size:0.98rem;">${escapeHtml(b.code)}</strong>
-            <span class="badge gold" style="margin-left:6px;">Estanque #${pad}</span>
-            <span class="badge" style="margin-left:4px;">${prog.stateLabel}</span>
+            <strong style="font-family:var(--font-mono);font-size:0.98rem;${isDeleted ? 'text-decoration:line-through;opacity:0.82;' : ''}">${escapeHtml(b.code)}</strong>
+            <span class="badge ${isDeleted ? '' : 'gold'}" style="margin-left:6px;">Estanque #${pad}${isDeleted ? ' (liberado)' : ''}</span>
+            <span class="badge ${isDeleted ? 'danger' : ''}" style="margin-left:4px;">${escapeHtml(prog.stateLabel)}</span>
             <div style="font-size:0.78rem;color:var(--ink-secondary);margin-top:4px;">
               Guardado: ${b.createdDate || b.startDate} · Agua: ${b.ppm !== null ? `${b.ppm} PPM` : 's/PPM'} · Evaluación: <strong>${getEvalLabel(b.evalRating)}</strong>
+              ${isDeleted && b.deleteReason ? `<br/><span style="color:var(--status-danger);">Motivo eliminación: ${escapeHtml(b.deleteReason)}</span>` : ''}
             </div>
           </div>
           <div class="btn-row">
             <button type="button" class="btn" onclick="downloadBatchPDF('${b.id}')">Descargar PDF</button>
             <button type="button" class="btn" onclick="printBatchSheet('${b.id}')">Imprimir</button>
-            <button type="button" class="btn" onclick="toggleBatchStatus('${b.id}')">
-              ${b.status === 'macerando' ? `Liberar #${pad}` : 'Reabrir'}
-            </button>
+            ${isDeleted ? `
+              <button type="button" class="btn" onclick="restoreDeletedBatch('${b.id}')">
+                Restaurar lote
+              </button>
+            ` : `
+              <button type="button" class="btn" onclick="toggleBatchStatus('${b.id}')">
+                ${b.status === 'macerando' ? `Liberar #${pad}` : 'Reabrir'}
+              </button>
+            `}
             <button type="button" class="btn btn-primary-sm" onclick="openBatchModal('${b.id}')">
-              Evaluar PPM / Detalle
+              ${isDeleted ? 'Ver Registro' : 'Evaluar PPM / Detalle'}
             </button>
           </div>
         </div>
@@ -948,7 +961,7 @@ window.renderHistory = function renderHistory() {
 
 window.toggleBatchStatus = function toggleBatchStatus(batchId) {
   const b = batches.find(item => item.id === batchId);
-  if (!b) return;
+  if (!b || b.status === 'eliminado') return;
   if (b.status === 'macerando') {
     b.status = 'completado';
     b.updatedAtISO = new Date().toISOString();
@@ -974,14 +987,23 @@ window.toggleBatchStatus = function toggleBatchStatus(batchId) {
 window.openBatchModal = function openBatchModal(batchId) {
   const raw = batches.find(item => item.id === batchId);
   if (!raw) return;
+  pendingDeleteId = null;
   const b = normalizeBatchStages(raw);
   const start = parseLocalDateTime(b.startDate, b.startTime);
   const end = parseLocalDateTime(b.endDate, b.endTime);
   const pad = String(b.tank).padStart(2, '0');
+  const isDeleted = b.status === 'eliminado';
 
-  document.getElementById('modal-batch-code').textContent = `${b.code} · Estanque #${pad}`;
+  document.getElementById('modal-batch-code').textContent = `${b.code} · Estanque #${pad}${isDeleted ? ' · ELIMINADO' : ''}`;
   document.getElementById('modal-batch-title').textContent = `Meta ${fmtNum(b.litrosFinales, 2)} L Finales (20° GL)`;
   document.getElementById('modal-batch-body').innerHTML = `
+    ${isDeleted ? `
+      <div class="lock-error" style="text-align:left;margin-bottom:14px;">
+        <strong>Registro de Batch Eliminado</strong> · Eliminado el ${escapeHtml(b.deletedDate || '—')} ${escapeHtml(b.deletedTime || '')}
+        ${b.deleteReason ? `<div style="font-weight:400;margin-top:3px;">Motivo: ${escapeHtml(b.deleteReason)}</div>` : ''}
+      </div>
+    ` : ''}
+
     <div class="field-grid-2" style="margin-bottom:14px;">
       <div class="subtle-panel" style="padding:12px;font-size:0.83rem;">
         <div style="color:var(--ink-secondary);">Inicio maceración (Etapa 1)</div>
@@ -1038,11 +1060,20 @@ window.openBatchModal = function openBatchModal(batchId) {
       <textarea id="modal-edit-eval-notes" rows="2" class="textarea-control">${escapeHtml(b.evalNotes || '')}</textarea>
     </div>
 
+    <div id="modal-delete-reason-box" class="is-hidden subtle-panel" style="padding:12px;margin-bottom:14px;">
+      <label for="modal-delete-reason" class="field-label">Motivo de eliminación (opcional — el batch quedará guardado como "Eliminado" en el historial)</label>
+      <input id="modal-delete-reason" type="text" class="input-control" placeholder="Ej: Prueba inicial, ajuste de carga o descarte..." />
+    </div>
+
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
       <div class="btn-row">
         <button type="button" class="btn gold-panel" onclick="downloadBatchPDF('${b.id}')">Descargar Ficha PDF</button>
         <button type="button" class="btn" onclick="printBatchSheet('${b.id}')">Imprimir Ficha</button>
-        <button type="button" id="btn-delete-batch" class="btn btn-danger" onclick="confirmDeleteBatch('${b.id}')">Eliminar</button>
+        ${isDeleted ? `
+          <button type="button" class="btn" onclick="restoreDeletedBatch('${b.id}'); closeBatchModal();">Restaurar Lote</button>
+        ` : `
+          <button type="button" id="btn-delete-batch" class="btn btn-danger" onclick="confirmDeleteBatch('${b.id}')">Eliminar</button>
+        `}
       </div>
       <button type="button" class="btn btn-primary-sm" onclick="saveModalEvaluation('${b.id}')">Guardar Evaluación</button>
     </div>
@@ -1051,6 +1082,7 @@ window.openBatchModal = function openBatchModal(batchId) {
 };
 
 window.closeBatchModal = function closeBatchModal() {
+  pendingDeleteId = null;
   document.getElementById('batch-modal-backdrop').classList.add('is-hidden');
 };
 
@@ -1074,24 +1106,59 @@ window.saveModalEvaluation = function saveModalEvaluation(batchId) {
 
 window.confirmDeleteBatch = function confirmDeleteBatch(batchId) {
   const btn = document.getElementById('btn-delete-batch');
+  const reasonBox = document.getElementById('modal-delete-reason-box');
+  const reasonInput = document.getElementById('modal-delete-reason');
+
   if (pendingDeleteId !== batchId) {
     pendingDeleteId = batchId;
-    btn.textContent = '¿Confirmar eliminar?';
+    if (reasonBox) reasonBox.classList.remove('is-hidden');
+    if (reasonInput) reasonInput.focus();
+    if (btn) btn.textContent = 'Confirmar Eliminar (queda en historial)';
     return;
   }
+
   pendingDeleteId = null;
-  batches = batches.filter(b => b.id !== batchId);
+  const b = batches.find(item => item.id === batchId);
+  if (!b) return;
+
+  const now = new Date();
+  b.previousStatus = b.status !== 'eliminado' ? b.status : 'completado';
+  b.status = 'eliminado';
+  b.deletedAtISO = now.toISOString();
+  b.deletedDate = toInputDateStr(now);
+  b.deletedTime = toInputTimeStr(now);
+  b.deleteReason = reasonInput ? reasonInput.value.trim() : '';
+  b.updatedAtISO = now.toISOString();
+
   persistBatches();
-  pushCloudAction({ action: 'deleteBatch', id: batchId });
+  pushCloudAction({ action: 'upsertBatch', batch: b });
   refreshAllViews();
   window.closeBatchModal();
-  showToast('Batch eliminado del historial.');
+  showToast(`Batch ${b.code} marcado como Eliminado (conservado en historial y estanque liberado).`);
+};
+
+window.restoreDeletedBatch = function restoreDeletedBatch(batchId) {
+  const b = batches.find(item => item.id === batchId);
+  if (!b || b.status !== 'eliminado') return;
+
+  const targetStatus = b.previousStatus === 'macerando' && !getActiveBatchByTank(b.tank)
+    ? 'macerando'
+    : 'completado';
+
+  b.status = targetStatus;
+  b.updatedAtISO = new Date().toISOString();
+
+  persistBatches();
+  pushCloudAction({ action: 'upsertBatch', batch: b });
+  refreshAllViews();
+  showToast(`Batch ${b.code} restaurado (${targetStatus === 'macerando' ? `Estanque #${String(b.tank).padStart(2, '0')}` : 'Completado'}).`);
 };
 
 function renderPrintableBatchObject(rawBatch) {
   const b = normalizeBatchStages(rawBatch);
   const start = parseLocalDateTime(b.startDate, b.startTime);
   const end = parseLocalDateTime(b.endDate, b.endTime);
+  const delTag = b.status === 'eliminado' ? ' · [ELIMINADO]' : '';
   document.getElementById('printable-sheet').innerHTML = `
     <div style="border:2px solid #222;padding:24px;border-radius:12px;">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #222;padding-bottom:12px;">
@@ -1102,7 +1169,7 @@ function renderPrintableBatchObject(rawBatch) {
             </svg>
           </div>
           <div>
-            <h2 style="margin:0;">FICHA DE PRODUCCIÓN · ESTANQUE #${String(b.tank).padStart(2, '0')}</h2>
+            <h2 style="margin:0;">FICHA DE PRODUCCIÓN · ESTANQUE #${String(b.tank).padStart(2, '0')}${delTag}</h2>
             <p style="margin:2px 0 0;font-size:13px;">Batch: <strong>${escapeHtml(b.code)}</strong> · Agua: <strong>${b.ppm ?? 's/r'} PPM</strong></p>
           </div>
         </div>
@@ -1132,9 +1199,12 @@ window.exportHistoryCSV = function exportHistoryCSV() {
     showToast('No hay batches para exportar.');
     return;
   }
-  const headers = ['Codigo', 'Fecha_Registro', 'Estanque', 'Estado', 'Dias_Maceracion', 'Litros_Finales', 'Pre_Filtracion', 'Huesillos_KG', 'Alcohol_96_Lts', 'Agua_Etapa1_Lts', 'Macerado_Neto_Lts', 'Agua_Etapa2_Coccion_Lts', 'Azucar_KG', 'Caldo_Frio_Lts', 'Agua_Total_Lts', 'Agua_PPM', 'Inicio_Fecha', 'Inicio_Hora', 'Fin_Fecha', 'Fin_Hora', 'Evaluacion_PPM', 'Notas_Evaluacion'];
+  const headers = ['Codigo', 'Fecha_Registro', 'Estanque', 'Estado', 'Fecha_Eliminacion', 'Motivo_Eliminacion', 'Dias_Maceracion', 'Litros_Finales', 'Pre_Filtracion', 'Huesillos_KG', 'Alcohol_96_Lts', 'Agua_Etapa1_Lts', 'Macerado_Neto_Lts', 'Agua_Etapa2_Coccion_Lts', 'Azucar_KG', 'Caldo_Frio_Lts', 'Agua_Total_Lts', 'Agua_PPM', 'Inicio_Fecha', 'Inicio_Hora', 'Fin_Fecha', 'Fin_Hora', 'Evaluacion_PPM', 'Notas_Evaluacion'];
   const rows = batches.map(normalizeBatchStages).map(b => [
-    b.code, b.createdDate || b.startDate, b.tank, b.status, b.macerationDays || 28,
+    b.code, b.createdDate || b.startDate, b.tank, b.status,
+    b.status === 'eliminado' ? `${b.deletedDate || ''} ${b.deletedTime || ''}`.trim() : '',
+    b.deleteReason || '',
+    b.macerationDays || 28,
     b.litrosFinales, b.litrosPreFilt, b.huesillosKg, b.alcoholL,
     b.aguaEtapa1L, b.maceradoNetoL, b.aguaEtapa2L, b.azucarKg, b.caldoFrioNetoL, b.aguaTotalL,
     b.ppm ?? '', b.startDate, b.startTime, b.endDate, b.endTime, b.evalRating || 'pendiente', b.evalNotes || ''

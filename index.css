@@ -485,6 +485,12 @@ body {
   border-color: var(--brand-gold-border);
 }
 
+.badge.danger {
+  background: hsla(6, 70%, 50%, 0.12);
+  border-color: hsla(6, 66%, 44%, 0.42);
+  color: var(--status-danger);
+}
+
 .warning-banner {
   background: hsla(34, 90%, 50%, 0.1);
   border: 1px solid hsla(34, 78%, 42%, 0.45);
@@ -676,6 +682,12 @@ body {
   border-radius: var(--radius-md);
   padding: 16px;
   margin-top: 12px;
+}
+
+.history-card.is-deleted {
+  background: hsla(38, 25%, 94%, 0.72);
+  border: 1px dashed hsla(6, 58%, 46%, 0.45);
+  opacity: 0.9;
 }
 
 .history-metrics {

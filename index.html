@@ -425,9 +425,10 @@
         <div class="history-filters-grid">
           <input id="history-search" type="text" placeholder="Buscar por código, estanque, PPM o notas..." class="input-control" oninput="renderHistory()" />
           <select id="history-filter-status" class="select-control" onchange="renderHistory()">
-            <option value="todos">Todos los estados</option>
+            <option value="todos">Todos los estados (incluye eliminados)</option>
             <option value="macerando">En maceración / Activos</option>
             <option value="completado">Cocción / Filtrados / Finalizados</option>
+            <option value="eliminado">Eliminados / Anulados</option>
           </select>
           <select id="history-filter-eval" class="select-control" onchange="renderHistory()">
             <option value="todos">Evaluación PPM: Todas</option>
