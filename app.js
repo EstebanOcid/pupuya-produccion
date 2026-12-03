@@ -1223,6 +1223,8 @@ function refreshAllViews() {
 // ============================================================================
 // MOTOR DE SINCRONIZACIÓN EN LA NUBE (GOOGLE SHEETS / APPS SCRIPT)
 // ============================================================================
+let cloudPinRequired = false;
+
 function getEffectiveCloudUrl() {
   return String((cloudConfig && cloudConfig.scriptUrl) || DEFAULT_CLOUD_URL || '').trim();
 }
@@ -1235,6 +1237,11 @@ function updateCloudIndicatorUI() {
   if (!url) {
     note.textContent = storageAvailable ? `Local (${batches.length} lotes)` : `Sesión (${batches.length} lotes)`;
     btnLbl.textContent = 'Conectar Nube Google Drive';
+    return;
+  }
+  if (cloudPinRequired) {
+    note.textContent = 'Protegido con clave';
+    btnLbl.textContent = '🔒 Ingresar Clave / PIN';
     return;
   }
   if (cloudSyncInProgress) {
@@ -1252,6 +1259,7 @@ function updateCloudIndicatorUI() {
 }
 
 function applyServerState(data) {
+  cloudPinRequired = false;
   if (data && Array.isArray(data.batches)) {
     const delSet = new Set(pendingDeleteIds);
     batches = data.batches.filter(b => !delSet.has(b.id)).map(normalizeBatchStages);
@@ -1292,6 +1300,10 @@ async function pushCloudAction(payloadObj) {
     });
     const data = await res.json();
     if (!data || !data.ok) {
+      if (data && /PIN/i.test(data.error || '')) {
+        cloudPinRequired = true;
+        showToast('Ingresa tu Clave / PIN de Equipo para sincronizar.');
+      }
       throw new Error((data && data.error) || 'Respuesta inválida del servidor.');
     }
     if (payloadObj.action === 'deleteBatch' && payloadObj.id) {
@@ -1303,6 +1315,7 @@ async function pushCloudAction(payloadObj) {
     }
     cloudSyncInProgress = false;
     applyServerState(data);
+    updateCloudIndicatorUI();
   } catch (err) {
     cloudSyncInProgress = false;
     updateCloudIndicatorUI();
@@ -1321,11 +1334,16 @@ async function fullCloudSync(showFeedback = false) {
   try {
     // Primero procesar eliminaciones pendientes
     for (const delId of [...pendingDeleteIds]) {
-      await fetch(url, {
+      const delRes = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'deleteBatch', id: delId, pin: cloudConfig.pin || '' })
       });
+      const delData = await delRes.json();
+      if (!delData || !delData.ok) {
+        if (delData && /PIN/i.test(delData.error || '')) cloudPinRequired = true;
+        throw new Error((delData && delData.error) || 'Error al sincronizar eliminación.');
+      }
       pendingDeleteIds = pendingDeleteIds.filter(x => x !== delId);
       SafeStorage.set(STORAGE_KEY_PENDING_DELETES, pendingDeleteIds);
     }
@@ -1350,6 +1368,9 @@ async function fullCloudSync(showFeedback = false) {
 
     const data = await res.json();
     if (!data || !data.ok) {
+      if (data && /PIN/i.test(data.error || '')) {
+        cloudPinRequired = true;
+      }
       throw new Error((data && data.error) || 'Error de autenticación o formato.');
     }
 
@@ -1364,10 +1385,23 @@ async function fullCloudSync(showFeedback = false) {
     }
     if (showFeedback) {
       showToast(`Sincronización exitosa con Google Drive (${batches.length} batches).`);
+      window.closeCloudModal();
     }
   } catch (err) {
     cloudSyncInProgress = false;
     updateCloudIndicatorUI();
+    if (cloudPinRequired) {
+      if (detailEl) {
+        detailEl.textContent = '🔒 Tu planilla está protegida con PIN_EQUIPO. Ingresa tu clave arriba y presiona "Guardar y Sincronizar Todo".';
+      }
+      if (!window.__pinModalAutoOpened) {
+        window.__pinModalAutoOpened = true;
+        window.openCloudModal();
+      } else if (showFeedback) {
+        showToast('Clave / PIN incorrecto. Verifica el valor de PIN_EQUIPO en tu planilla.');
+      }
+      return;
+    }
     if (detailEl && showFeedback) {
       detailEl.textContent = `No se pudo conectar: verifica que la URL termine en /exec y tenga acceso "Cualquier persona". (${err.message || 'Error de red'})`;
     }
@@ -1380,10 +1414,15 @@ async function fullCloudSync(showFeedback = false) {
 window.openCloudModal = function openCloudModal() {
   document.getElementById('input-cloud-url').value = getEffectiveCloudUrl();
   document.getElementById('input-cloud-pin').value = cloudConfig.pin || '';
-  document.getElementById('cloud-status-detail').textContent = getEffectiveCloudUrl()
-    ? `Nube configurada (${lastCloudSyncTime ? `última sinc. ${lastCloudSyncTime}` : 'lista para sincronizar'}).`
-    : 'Aún no has pegado la URL /exec de tu planilla.';
+  document.getElementById('cloud-status-detail').textContent = cloudPinRequired
+    ? '🔒 Esta base de datos está protegida con clave (PIN_EQUIPO). Ingresa tu clave abajo para desbloquear la sincronización en este equipo.'
+    : (getEffectiveCloudUrl()
+      ? `Nube configurada (${lastCloudSyncTime ? `última sinc. ${lastCloudSyncTime}` : 'lista para sincronizar'}).`
+      : 'Aún no has pegado la URL /exec de tu planilla.');
   document.getElementById('cloud-modal-backdrop').classList.remove('is-hidden');
+  if (cloudPinRequired) {
+    setTimeout(() => document.getElementById('input-cloud-pin').focus(), 80);
+  }
 };
 
 window.closeCloudModal = function closeCloudModal() {
