@@ -2,15 +2,17 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pupuya — Control de Producción · Licor y Aperitivo de Huesillo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Pupuya</title>
   <meta name="description" content="Sistema de control de producción Pupuya en la nube: maceración al 40% GL, cocción con azúcar, estanques 1–30, PPM del agua, fichas PDF y sincronización multi-dispositivo con Google Sheets." />
   <meta name="theme-color" content="#163623" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pupuya" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" href="./assets/icon-192.png" />
-  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./index.css" />
 </head>
 <body>
@@ -25,6 +27,19 @@
   </svg>
 
   <div class="app-container no-print">
+    <!-- Asistente automático de instalación como App (desaparece al abrir desde el ícono instalado) -->
+    <div id="pwa-install-banner" class="install-banner is-hidden">
+      <div id="pwa-install-text" style="font-size:0.84rem;line-height:1.45;flex:1;min-width:220px;"></div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btn-pwa-install-now" type="button" class="btn is-hidden" style="background:#d4af5a;color:#163623;border:none;font-weight:700;">
+          Instalar App Pupuya
+        </button>
+        <button id="btn-pwa-dismiss" type="button" class="btn" style="background:rgba(255,255,255,0.12);color:#f8f5ec;border-color:rgba(255,255,255,0.25);">
+          Entendido ✕
+        </button>
+      </div>
+    </div>
+
     <header class="site-header">
       <div class="brand-group">
         <div class="brand-logo-frame">

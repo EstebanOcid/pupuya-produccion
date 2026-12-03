@@ -744,6 +744,46 @@ body {
   display: none;
 }
 
+.install-banner {
+  background: #163623;
+  color: #f8f5ec;
+  border: 1px solid rgba(212, 175, 90, 0.55);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.install-banner strong {
+  color: #e8c97a;
+}
+
+.install-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(212, 175, 90, 0.45);
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin: 0 2px;
+  font-weight: 700;
+  color: #fff;
+}
+
+@media all and (display-mode: standalone) {
+  .app-container {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media print {
   .no-print {
     display: none !important;

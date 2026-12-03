@@ -1550,6 +1550,53 @@ function doPost(e) {
   }
 };
 
+function initInstallBanner() {
+  const banner = document.getElementById('pwa-install-banner');
+  const txt = document.getElementById('pwa-install-text');
+  const btnInstall = document.getElementById('btn-pwa-install-now');
+  const btnDismiss = document.getElementById('btn-pwa-dismiss');
+  if (!banner || !txt) return;
+
+  const isStandalone = Boolean(window.navigator.standalone)
+    || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (isStandalone) return;
+  if (SafeStorage.get('pupuya_install_dismissed_v1')) return;
+
+  if (btnDismiss) {
+    btnDismiss.onclick = () => {
+      banner.classList.add('is-hidden');
+      SafeStorage.set('pupuya_install_dismissed_v1', true);
+    };
+  }
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (isIOS) {
+    txt.innerHTML = '<strong>Instala Pupuya como App en tu iPhone (para que abra directo sin Safari):</strong><br/>1) En Safari toca <span class="install-inline-icon">⬆️ Compartir</span> abajo (o <span class="install-inline-icon">•••</span> → Compartir) &nbsp;·&nbsp; 2) Baja por la lista y toca <span class="install-inline-icon">＋ Agregar a inicio</span> → <strong>Agregar</strong>. Luego ábrela siempre desde el ícono <strong>Pupuya</strong> en tu pantalla.';
+    banner.classList.remove('is-hidden');
+    return;
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    txt.innerHTML = '<strong>Instala la App Pupuya en este equipo:</strong> quedará con su ícono propio en tu pantalla y abrirá a pantalla completa sin navegador.';
+    if (btnInstall) {
+      btnInstall.classList.remove('is-hidden');
+      btnInstall.onclick = async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        banner.classList.add('is-hidden');
+      };
+    }
+    banner.classList.remove('is-hidden');
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   batches = batches.map(normalizeBatchStages);
   syncRecipeInputs();
@@ -1562,6 +1609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.updatePpmBadge();
   persistBatches();
   refreshAllViews();
+  initInstallBanner();
 
   if (getEffectiveCloudUrl()) {
     fullCloudSync(false);
