@@ -1,0 +1,24 @@
+{
+  "name": "Pupuya · Control de Producción",
+  "short_name": "Pupuya",
+  "description": "Control de producción, estanques 1–30, maceración, cocción y PPM del agua para Licor de Huesillo Pupuya.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#163623",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

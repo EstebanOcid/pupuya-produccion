@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pupuya — Control de Producción · Licor y Aperitivo de Huesillo</title>
+  <meta name="description" content="Sistema de control de producción Pupuya en la nube: maceración al 40% GL, cocción con azúcar, estanques 1–30, PPM del agua, fichas PDF y sincronización multi-dispositivo con Google Sheets." />
+  <meta name="theme-color" content="#163623" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./index.css" />
+</head>
+<body>
+  <!-- Símbolo vectorial oficial Pupuya -->
+  <svg class="is-hidden" aria-hidden="true">
+    <symbol id="pupuya-wordmark" viewBox="0 0 644 437">
+      <g transform="translate(0,437) scale(0.1,-0.1)">
+        <path d="M2245 4190 c-447 -81 -991 -334 -1374 -640 -507 -404 -801 -896 -680 -1138 55 -110 163 -148 317 -111 62 15 76 29 29 29 -51 0 -133 43 -157 83 -149 243 493 1023 1168 1420 369 218 744 324 1049 297 584 -52 462 -560 -302 -1264 -245 -225 -611 -509 -812 -629 -7 -4 1 23 16 60 324 769 608 1301 741 1389 36 24 45 26 75 17 43 -14 43 -8 4 40 -74 90 -202 114 -280 55 -182 -139 -558 -877 -804 -1576 l-58 -163 -66 -30 c-93 -43 -209 -81 -234 -77 -70 10 12 183 168 356 53 58 69 93 28 61 -169 -131 -298 -294 -318 -400 -22 -119 120 -167 342 -114 l21 5 -18 -61 c-18 -57 -40 -153 -72 -309 -23 -113 -18 -337 9 -387 38 -70 98 -100 157 -77 20 8 21 24 1 24 -49 0 -59 144 -20 315 23 101 161 531 185 576 6 10 47 37 91 59 118 60 285 160 450 272 665 446 1112 933 1204 1310 24 96 17 261 -15 342 -46 119 -190 223 -360 261 -120 27 -351 29 -485 5z"/>
+        <path d="M5957 3253 c-23 -25 -50 -77 -71 -137 -6 -16 -10 -15 -46 17 -73 66 -120 80 -183 53 -118 -50 -269 -265 -355 -506 -155 -431 -302 -672 -381 -623 -61 38 13 332 170 678 74 164 77 199 20 256 -44 45 -58 47 -95 18 -49 -38 -124 -227 -192 -482 -38 -143 -66 -220 -128 -348 -136 -281 -294 -339 -242 -88 30 143 128 415 206 569 51 102 54 154 10 204 -52 59 -99 55 -141 -13 -29 -48 -117 -304 -155 -450 -89 -343 -278 -649 -359 -581 -55 46 57 448 204 734 60 117 28 226 -67 226 -30 0 -59 -25 -82 -70 -29 -55 -110 -294 -135 -396 -87 -358 -292 -693 -373 -612 -51 51 62 448 209 740 42 82 40 143 -3 185 -58 54 -105 46 -142 -25 -32 -63 -109 -285 -145 -421 -87 -323 -246 -611 -338 -611 -37 0 -43 12 -43 88 0 104 93 391 201 621 57 121 63 173 26 216 -80 94 -220 -25 -456 -387 -35 -54 -65 -98 -66 -98 -2 0 21 60 51 133 70 173 69 243 -6 279 -83 40 -108 -2 -234 -397 -80 -248 -120 -354 -179 -468 -153 -296 -287 -304 -216 -12 35 145 158 469 206 542 41 62 33 145 -18 187 -51 43 -102 29 -137 -39 -30 -61 -116 -313 -147 -431 -91 -356 -282 -663 -363 -582 -49 49 48 403 193 700 65 133 65 181 3 233 -73 62 -114 18 -204 -220 -109 -286 -146 -596 -85 -718 79 -161 234 -85 369 182 l47 93 6 -53 c25 -222 192 -247 320 -48 17 27 33 48 34 47 2 -2 -5 -35 -14 -73 -10 -39 -24 -101 -31 -138 -14 -67 -14 -67 -54 -78 -278 -74 -883 -282 -1186 -406 -317 -131 -299 -121 -256 -141 65 -29 24 -202 -94 -393 -39 -64 -30 -62 92 20 370 247 843 494 1307 681 l144 58 -6 -96 c-12 -192 27 -324 107 -365 37 -20 86 -17 86 5 0 6 -11 34 -25 62 -47 97 -53 180 -23 374 13 87 -8 73 238 156 350 117 768 231 1125 307 100 21 187 61 254 116 23 19 -95 1 -459 -67 -226 -42 -622 -130 -879 -196 -118 -29 -216 -52 -218 -50 -5 5 21 107 59 230 51 167 141 343 281 555 73 110 196 281 202 281 2 0 -5 -26 -16 -57 -62 -179 -83 -293 -83 -448 -1 -142 0 -153 24 -200 83 -162 235 -80 381 205 l33 65 8 -53 c40 -264 236 -221 395 86 l51 98 6 -58 c9 -94 59 -168 122 -184 74 -19 187 97 290 296 l28 55 7 -50 c17 -131 94 -202 179 -167 44 17 124 94 157 150 14 24 27 41 29 39 7 -6 -61 -235 -96 -324 l-30 -80 -103 -37 c-127 -47 -310 -134 -371 -175 -167 -115 -297 -305 -296 -433 1 -158 185 -226 360 -133 151 80 303 274 450 573 l75 153 50 14 c27 8 142 33 255 55 247 50 298 62 415 102 251 86 452 234 490 360 30 101 10 104 -86 13 -79 -75 -261 -170 -462 -244 -159 -59 -617 -200 -617 -191 0 5 13 39 29 76 16 38 39 103 51 144 26 90 23 86 52 66 83 -58 192 22 307 228 l48 86 6 -38 c13 -100 82 -165 151 -142 64 21 187 162 298 343 33 53 61 97 61 97 1 0 1 -29 -1 -64 -9 -173 74 -298 177 -267 99 29 240 245 335 514 29 81 29 107 -2 107 -21 0 -23 -4 -87 -160 -61 -148 -76 -178 -142 -278 -88 -134 -173 -153 -173 -40 0 108 135 508 233 693 40 74 34 131 -19 180 -36 33 -74 32 -107 -2z m-144 -200 c24 -17 37 -32 34 -42 -47 -162 -66 -209 -133 -334 -171 -315 -331 -520 -364 -467 -69 109 238 790 385 856 39 17 33 18 78 -13z m-1290 -1520 c-14 -35 -118 -221 -156 -278 -175 -261 -373 -403 -451 -325 -31 31 -28 117 6 192 81 175 214 282 488 389 108 43 122 46 113 22z"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <div class="app-container no-print">
+    <header class="site-header">
+      <div class="brand-group">
+        <div class="brand-logo-frame">
+          <svg id="pupuya-brand-logo" viewBox="0 0 644 437" fill="#d4af5a" role="img" aria-label="Logo Pupuya">
+            <use href="#pupuya-wordmark"></use>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <h1>Control de Producción · Aperitivo de Huesillo</h1>
+          <p>Etapa 1: Maceración 40° GL (−16%) · Etapa 2: Cocción con azúcar (−50% agua) → Mezcla 20° GL y filtración</p>
+        </div>
+      </div>
+
+      <div class="header-kpis">
+        <div class="kpi-pill">
+          <span class="kpi-pill-label">Estanques libres</span>
+          <span id="kpi-free-tanks" class="kpi-pill-value">30 / 30</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-pill-label">En maceración</span>
+          <span id="kpi-active-batches" class="kpi-pill-value">0</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-pill-label">Litros activos</span>
+          <span id="kpi-active-liters" class="kpi-pill-value">0 L</span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" aria-label="Navegación de producción">
+      <div class="tabs-list">
+        <button id="tab-btn-nuevo" type="button" class="tab-button is-active" onclick="switchTab('nuevo')">
+          1. Nuevo Batch y Etapas
+        </button>
+        <button id="tab-btn-estanques" type="button" class="tab-button" onclick="switchTab('estanques')">
+          2. Estanques (1–30)
+          <span id="badge-ready-tanks" class="tab-counter warn is-hidden">0</span>
+        </button>
+        <button id="tab-btn-historial" type="button" class="tab-button" onclick="switchTab('historial')">
+          3. Historial y Evaluación PPM
+          <span id="badge-total-batches" class="tab-counter">0</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;padding-bottom:6px;">
+        <span id="storage-indicator" class="storage-note">Nube conectada</span>
+        <button id="btn-open-cloud" type="button" class="btn gold-panel" onclick="openCloudModal()">
+          <span id="cloud-btn-label">Nube Google Drive ✓</span>
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- SECCIÓN 1: NUEVO BATCH Y ETAPAS -->
+      <section id="tab-panel-nuevo" class="workspace-grid">
+        <div class="stack-md">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Volumen Final Objetivo (Post-Filtración · 20° GL)</h2>
+                <p class="card-subtitle">Compensa automáticamente las mermas de maceración y filtración (250 g de huesillo por litro bruto antes de mermas).</p>
+              </div>
+              <button id="btn-toggle-params" type="button" class="btn-link" onclick="toggleRecipeParams()">Ajustar parámetros</button>
+            </div>
+
+            <div class="field-grid-2">
+              <div>
+                <label for="input-litros-finales" class="field-label">Litros finales deseados (netos)</label>
+                <div class="input-wrap">
+                  <input id="input-litros-finales" type="number" min="0.5" step="0.5" value="34" class="input-control hero-number" oninput="recalculateForm()" />
+                  <span class="input-unit">Lts</span>
+                </div>
+              </div>
+              <div>
+                <span class="field-label">Lotes frecuentes:</span>
+                <div class="btn-row">
+                  <button id="btn-preset-34" type="button" class="btn" onclick="setQuickLiters(34)">34 L (Base)</button>
+                  <button id="btn-preset-50" type="button" class="btn" onclick="setQuickLiters(50)">50 L</button>
+                  <button id="btn-preset-68" type="button" class="btn" onclick="setQuickLiters(68)">68 L</button>
+                  <button id="btn-preset-100" type="button" class="btn" onclick="setQuickLiters(100)">100 L</button>
+                  <button id="btn-preset-200" type="button" class="btn" onclick="setQuickLiters(200)">200 L</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="panel-recipe-params" class="is-hidden" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="font-size:0.82rem;">Parámetros técnicos del proceso</strong>
+                <button id="btn-reset-recipe" type="button" class="btn-link" onclick="resetDefaultRecipe()">Restaurar estándar</button>
+              </div>
+              <div class="field-grid-3">
+                <div><label for="param-abs-mac" class="field-label">Absorción E1 (%)</label><input id="param-abs-mac" type="number" step="0.5" class="input-control mono" oninput="updateRecipeParams()" /></div>
+                <div><label for="param-loss-cook" class="field-label">Pérdida Agua Cocción (%)</label><input id="param-loss-cook" type="number" step="1" class="input-control mono" oninput="updateRecipeParams()" /></div>
+                <div><label for="param-loss-filt" class="field-label">Merma Filtración (%)</label><input id="param-loss-filt" type="number" step="0.05" class="input-control mono" oninput="updateRecipeParams()" /></div>
+                <div><label for="param-huesillos" class="field-label">Huesillos p/50L brutos (kg)</label><input id="param-huesillos" type="number" step="0.1" class="input-control mono" oninput="updateRecipeParams()" /></div>
+                <div><label for="param-alcohol" class="field-label">Alcohol 96% p/25L (L)</label><input id="param-alcohol" type="number" step="0.01" class="input-control mono" oninput="updateRecipeParams()" /></div>
+                <div><label for="param-azucar" class="field-label">Azúcar p/42L (kg)</label><input id="param-azucar" type="number" step="0.1" class="input-control mono" oninput="updateRecipeParams()" /></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Control de Calidad del Agua · PPM</h2>
+                <p class="card-subtitle">Registra los PPM del agua empleada en maceración y cocción para su evaluación posterior.</p>
+              </div>
+              <span id="ppm-live-badge" class="badge">Sin lectura aún</span>
+            </div>
+            <div class="field-grid-2">
+              <div>
+                <label for="input-ppm" class="field-label">PPM del agua (mg/L)</label>
+                <div class="input-wrap">
+                  <input id="input-ppm" type="number" min="0" step="1" placeholder="Ej: 85" class="input-control mono" oninput="updatePpmBadge()" />
+                  <span class="input-unit">PPM</span>
+                </div>
+              </div>
+              <div>
+                <label for="input-fuente-agua" class="field-label">Origen / filtrado del agua (opcional)</label>
+                <input id="input-fuente-agua" type="text" placeholder="Ej: Ósmosis inversa / Filtro carbón" class="input-control" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Estanque (1 al 30) y Reposo Exacto de Maceración</h2>
+                <p class="card-subtitle">Conserva la hora exacta de inicio al calcular el día de término y cocción.</p>
+              </div>
+              <div class="btn-row">
+                <button id="btn-dur-28" type="button" class="btn btn-primary-sm" onclick="setMacerationDays(28)">4 sem (28d)</button>
+                <button id="btn-dur-30" type="button" class="btn" onclick="setMacerationDays(30)">30 días</button>
+              </div>
+            </div>
+
+            <div class="field-grid-2">
+              <div>
+                <label for="select-estanque" class="field-label">Seleccionar Estanque (#01–#30)</label>
+                <select id="select-estanque" class="select-control" onchange="onTankSelectChange()"></select>
+              </div>
+              <div>
+                <label for="input-codigo-batch" class="field-label">Código del Batch</label>
+                <input id="input-codigo-batch" type="text" class="input-control mono" oninput="updateSummaryFooter()" />
+              </div>
+            </div>
+
+            <div id="tank-occupied-warning" class="warning-banner is-hidden">
+              <strong id="tank-warning-title">Estanque ocupado</strong>
+              <p id="tank-warning-desc" style="margin:4px 0 8px;"></p>
+              <button id="btn-auto-free-tank" type="button" class="btn-link" onclick="selectFirstFreeTank()">Elegir primer estanque disponible</button>
+            </div>
+
+            <div style="margin-top:14px;">
+              <span class="field-label">Vista rápida de estanques (1–30):</span>
+              <div id="mini-tank-grid" class="mini-tanks-grid"></div>
+            </div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-light);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <span class="field-label" style="margin:0;">Fecha y hora exacta de inicio</span>
+                <div class="btn-row">
+                  <button id="btn-start-now" type="button" class="btn" onclick="setStartNow()">Hora actual</button>
+                  <button id="btn-preset-1pm" type="button" class="btn" onclick="setPresetHour(13, 0)">1:00 PM</button>
+                </div>
+              </div>
+
+              <div class="field-grid-2">
+                <div>
+                  <label for="input-fecha-inicio" class="field-label">Fecha de inicio</label>
+                  <input id="input-fecha-inicio" type="date" class="input-control mono" onchange="updateMacerationDates()" />
+                </div>
+                <div>
+                  <label for="input-hora-inicio" class="field-label">Hora exacta</label>
+                  <input id="input-hora-inicio" type="time" class="input-control mono" onchange="updateMacerationDates()" />
+                </div>
+              </div>
+
+              <div class="field-grid-2" style="margin-top:12px;">
+                <div class="subtle-panel" style="padding:12px;">
+                  <div style="font-size:0.76rem;color:var(--ink-secondary);">Inicio de maceración</div>
+                  <div id="display-start-date" style="font-weight:700;font-size:0.9rem;margin-top:2px;">—</div>
+                  <div id="display-start-time" style="font-family:var(--font-mono);font-size:0.82rem;color:var(--ink-secondary);">—</div>
+                </div>
+                <div class="gold-panel" style="padding:12px;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--ink-secondary);">
+                    <span>Fin / Pasar a cocción</span>
+                    <span id="display-duration-tag" style="font-family:var(--font-mono);">4 semanas (28 días)</span>
+                  </div>
+                  <div id="display-end-date" style="font-weight:700;font-size:0.9rem;margin-top:2px;">—</div>
+                  <div id="display-end-time" style="font-family:var(--font-mono);font-size:0.82rem;font-weight:700;">—</div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px;">
+                <label for="input-notas-batch" class="field-label">Notas de elaboración (opcional)</label>
+                <input id="input-notas-batch" type="text" placeholder="Ej: Huesillo extra, vainilla en vaina y hierbas..." class="input-control" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Proceso Dividido por Etapas + PDF / Imprimir -->
+        <aside class="card sticky-aside">
+          <div class="card-header" style="border-bottom:1px solid var(--border-light);padding-bottom:12px;">
+            <div>
+              <span style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-secondary);font-weight:700;">Plan de Producción por Etapas</span>
+              <h2 class="card-title" style="font-size:1.14rem;margin-top:2px;">Insumos Totales y Agua por Etapa</h2>
+            </div>
+            <span class="badge gold">Meta: <span id="header-target-liters" style="margin-left:4px;">34,00 L</span></span>
+          </div>
+
+          <!-- 4 tarjetas resumen -->
+          <div class="ingredients-grid-4">
+            <div class="ingredient-card">
+              <div class="ingredient-head">Huesillos totales</div>
+              <div id="out-huesillos" class="ingredient-value">12,50 kg</div>
+              <div id="out-huesillos-sub" class="ingredient-sub">12.500 g (Etapa 1)</div>
+            </div>
+            <div class="ingredient-card">
+              <div class="ingredient-head">Alcohol 96%</div>
+              <div id="out-alcohol" class="ingredient-value">10,42 L</div>
+              <div class="ingredient-sub">Etapa 1 (40° GL)</div>
+            </div>
+            <div class="ingredient-card">
+              <div class="ingredient-head">Azúcar</div>
+              <div id="out-azucar" class="ingredient-value">9,00 kg</div>
+              <div class="ingredient-sub">Etapa 2 (Cocción)</div>
+            </div>
+            <div class="ingredient-card highlight">
+              <div class="ingredient-head">Agua Total (E1+E2)</div>
+              <div id="out-agua-total" class="ingredient-value">56,58 L</div>
+              <div id="out-agua-ppm-preview" class="ingredient-sub">s/PPM aún</div>
+            </div>
+          </div>
+
+          <!-- Etapa 1 -->
+          <div class="stage-card stage-1">
+            <div class="stage-head">
+              <strong style="font-size:0.86rem;">ETAPA 1 · Maceración Hidroalcohólica (40° GL)</strong>
+              <span class="badge">1er 50% mezcla</span>
+            </div>
+            <div class="stage-row"><span>Alcohol potable 96%:</span><strong id="s1-alcohol" style="font-family:var(--font-mono);">10,42 L</strong></div>
+            <div class="stage-row"><span><strong>+ Agua Etapa 1</strong> (dilución a 40°):</span><strong id="s1-agua" style="font-family:var(--font-mono);">14,58 L</strong></div>
+            <div class="stage-row"><span style="color:var(--ink-secondary);">= Mezcla hidroalcohólica inicial (40°):</span><span id="s1-mezcla-inicial" style="font-family:var(--font-mono);">25,00 L</span></div>
+            <div class="stage-row"><span>+ Huesillos secos cargados al estanque:</span><strong id="s1-huesillos" style="font-family:var(--font-mono);">12,50 kg</strong></div>
+            <div class="stage-row"><span style="color:var(--ink-secondary);">− Absorción del huesillo (<span id="s1-abs-pct">16</span>%):</span><span id="s1-merma-abs" style="font-family:var(--font-mono);">−4,00 L</span></div>
+            <div class="stage-row total"><span>Líquido separado al 40° GL:</span><span id="s1-liquido-neto" style="font-family:var(--font-mono);">21,00 L</span></div>
+          </div>
+
+          <!-- Etapa 2 -->
+          <div class="stage-card stage-2">
+            <div class="stage-head">
+              <strong style="font-size:0.86rem;">ETAPA 2 · Cocción Huesillos Usados + Azúcar</strong>
+              <span class="badge">2do 50% mezcla</span>
+            </div>
+            <div class="stage-row"><span style="color:var(--ink-secondary);">Huesillos escurridos reutilizados:</span><span id="s2-huesillos-reuso" style="font-family:var(--font-mono);">Mismos de E1 (12,50 kg)</span></div>
+            <div class="stage-row"><span><strong>+ Agua Etapa 2</strong> (olla de cocción abundante):</span><strong id="s2-agua" style="font-family:var(--font-mono);">42,00 L</strong></div>
+            <div class="stage-row"><span>+ Azúcar granulada en cocción:</span><strong id="s2-azucar" style="font-family:var(--font-mono);">9,00 kg</strong></div>
+            <div class="stage-row"><span style="color:var(--ink-secondary);">− Pérdida evaporación + absorción (<span id="s2-loss-pct">50</span>% agua):</span><span id="s2-merma-agua" style="font-family:var(--font-mono);">−21,00 L</span></div>
+            <div class="stage-row total"><span>Caldo dulce frío obtenido:</span><span id="s2-caldo-neto" style="font-family:var(--font-mono);">21,00 L</span></div>
+          </div>
+
+          <!-- Etapa 3 -->
+          <div class="subtle-panel" style="padding:12px 14px;margin-bottom:12px;font-size:0.82rem;">
+            <div class="stage-row"><span>Unión 50% Base 40° + 50% Caldo Frío:</span><strong id="s3-prefilt" style="font-family:var(--font-mono);">42,00 L (20° GL)</strong></div>
+            <div class="stage-row"><span style="color:var(--ink-secondary);">− Merma de filtración final (<span id="s3-filt-pct">19,05</span>%):</span><span id="s3-merma-filt" style="font-family:var(--font-mono);">−8,00 L</span></div>
+            <div class="stage-row total">
+              <div>
+                <span>Producto Final Filtrado (20° GL):</span>
+                <small id="out-botellas-eq" style="display:block;font-weight:400;font-family:var(--font-mono);color:var(--ink-muted);">≈ 45 botellas de 750 cc</small>
+              </div>
+              <span id="out-litros-finales" style="font-family:var(--font-mono);font-size:1.08rem;">34,00 L</span>
+            </div>
+          </div>
+
+          <div class="subtle-panel" style="padding:10px 12px;font-size:0.8rem;margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--ink-secondary);">Destino Etapa 1:</span>
+              <strong id="summary-tank-code" style="font-family:var(--font-mono);">Estanque #01</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span style="color:var(--ink-secondary);">Fin maceración (pasar a cocción):</span>
+              <span id="summary-end-datetime" style="font-family:var(--font-mono);">—</span>
+            </div>
+          </div>
+
+          <button id="btn-save-batch" type="button" class="btn-primary" onclick="saveNewBatch()">
+            Guardar Batch de Producción en Historial
+          </button>
+
+          <div class="field-grid-2" style="margin-top:8px;gap:8px;">
+            <button id="btn-preview-pdf" type="button" class="btn" onclick="downloadCurrentFormPDF()">
+              Descargar Ficha en PDF
+            </button>
+            <button id="btn-preview-print" type="button" class="btn" onclick="printCurrentFormSheet()">
+              Imprimir Ficha
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- SECCIÓN 2: ESTANQUES 1 AL 30 -->
+      <section id="tab-panel-estanques" class="card is-hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Sala de Maceración · Estanques #01 al #30</h2>
+            <p class="card-subtitle">Monitorea la Etapa 1 (base 40° GL). Al cumplir la fecha y hora exacta, separa el líquido y cocina los huesillos.</p>
+          </div>
+          <div class="btn-row">
+            <button id="tank-filter-todos" type="button" class="btn btn-primary-sm" onclick="setTankFilter('todos')">Todos (30)</button>
+            <button id="tank-filter-ocupados" type="button" class="btn" onclick="setTankFilter('ocupados')">Ocupados</button>
+            <button id="tank-filter-libres" type="button" class="btn" onclick="setTankFilter('libres')">Disponibles</button>
+          </div>
+        </div>
+        <div id="full-tanks-grid" class="full-tanks-grid"></div>
+      </section>
+
+      <!-- SECCIÓN 3: HISTORIAL Y EVALUACIÓN PPM -->
+      <section id="tab-panel-historial" class="card is-hidden">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Historial de Batches y Evaluación de Agua (PPM)</h2>
+            <p class="card-subtitle">Consulta el agua por etapa, evalúa los PPM, descarga la Ficha en PDF o imprímela directamente.</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-export-csv" type="button" class="btn" onclick="exportHistoryCSV()">Exportar CSV</button>
+            <button id="btn-export-json" type="button" class="btn" onclick="exportBackupJSON()">Respaldo JSON</button>
+            <label class="btn" for="input-import-json">
+              Importar JSON
+              <input id="input-import-json" type="file" accept=".json,application/json" class="is-hidden" onchange="importBackupJSON(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div class="history-filters-grid">
+          <input id="history-search" type="text" placeholder="Buscar por código, estanque, PPM o notas..." class="input-control" oninput="renderHistory()" />
+          <select id="history-filter-status" class="select-control" onchange="renderHistory()">
+            <option value="todos">Todos los estados</option>
+            <option value="macerando">En maceración / Activos</option>
+            <option value="completado">Cocción / Filtrados / Finalizados</option>
+          </select>
+          <select id="history-filter-eval" class="select-control" onchange="renderHistory()">
+            <option value="todos">Evaluación PPM: Todas</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="optimo">Óptimo</option>
+            <option value="aceptable">Aceptable</option>
+            <option value="observacion">Con observaciones</option>
+          </select>
+        </div>
+
+        <div id="history-list-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="batch-modal-backdrop" class="modal-backdrop is-hidden no-print">
+    <div class="modal-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border-light);padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <span id="modal-batch-code" style="font-family:var(--font-mono);font-size:0.78rem;color:var(--ink-secondary);">PUP-2026-001</span>
+          <h3 id="modal-batch-title" style="margin:2px 0 0;font-size:1.1rem;">Detalle del Batch</h3>
+        </div>
+        <button id="btn-close-modal" type="button" class="btn" onclick="closeBatchModal()">Cerrar ✕</button>
+      </div>
+      <div id="modal-batch-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Sincronización en la Nube (Google Drive / Sheets) -->
+  <div id="cloud-modal-backdrop" class="modal-backdrop is-hidden no-print">
+    <div class="modal-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border-light);padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--ink-secondary);">MULTI-DISPOSITIVO · GOOGLE SHEETS</span>
+          <h3 style="margin:2px 0 0;font-size:1.1rem;">Conexión en la Nube · Pupuya</h3>
+        </div>
+        <button id="btn-close-cloud-modal" type="button" class="btn" onclick="closeCloudModal()">Cerrar ✕</button>
+      </div>
+
+      <div style="font-size:0.84rem;color:var(--ink-secondary);margin-bottom:14px;" class="subtle-panel">
+        <div style="padding:12px 14px;">
+          <strong style="color:var(--ink-primary);">Activación única (1 minuto) en tu planilla "Pupuya — Base de Datos Producción":</strong>
+          <ol style="margin:6px 0 10px;padding-left:18px;line-height:1.55;">
+            <li>Abre la planilla creada en tu carpeta <strong>Pupuya Licor</strong> de Google Drive.</li>
+            <li>Ve a <strong>Extensiones → Apps Script</strong>, borra el texto inicial y pega el código del botón de abajo.</li>
+            <li>Haz clic en <strong>Implementar → Nueva implementación → Aplicación web</strong> (Ejecutar como: <em>Yo</em> · Acceso: <em>Cualquier persona</em>).</li>
+            <li>Copia la URL que termina en <code>/exec</code> y pégala aquí abajo (o envíala en el chat para dejarla fija).</li>
+          </ol>
+          <button id="btn-copy-gas" type="button" class="btn" onclick="copyAppsScriptCode()">Copiar código Apps Script</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label for="input-cloud-url" class="field-label">URL de Aplicación Web de Google Apps Script (termina en /exec)</label>
+        <input id="input-cloud-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input-control mono" />
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <label for="input-cloud-pin" class="field-label">PIN de Equipo (opcional — solo si configuraste PIN_EQUIPO en la pestaña Parametros)</label>
+        <input id="input-cloud-pin" type="password" placeholder="Dejar vacío si no usas PIN" class="input-control mono" />
+      </div>
+
+      <div id="cloud-status-detail" style="font-size:0.8rem;color:var(--ink-secondary);margin-bottom:14px;"></div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;">
+        <button id="btn-cloud-pull" type="button" class="btn" onclick="manualCloudPull()">Actualizar desde la Nube</button>
+        <button id="btn-cloud-save" type="button" class="btn btn-primary-sm" onclick="saveAndTestCloudConfig()">Guardar y Sincronizar Todo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="printable-sheet"></div>
+  <div id="toast-box" class="toast is-hidden no-print"></div>
+
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
