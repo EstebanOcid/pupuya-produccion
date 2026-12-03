@@ -26,7 +26,52 @@
     </symbol>
   </svg>
 
-  <div class="app-container no-print">
+  <!-- PANTALLA DE ACCESO PRIVADO CON CLAVE (BLOQUEA TODA LA APP) -->
+  <div id="auth-lock-screen" class="lock-screen-overlay no-print">
+    <div class="lock-card">
+      <div class="lock-logo-box">
+        <svg viewBox="0 0 644 437" fill="#d4af5a" role="img" aria-label="Logo Pupuya">
+          <use href="#pupuya-wordmark"></use>
+        </svg>
+      </div>
+      <h2 style="margin:0;font-family:var(--font-serif);font-size:1.28rem;color:var(--ink-primary);">
+        Acceso Privado · Pupuya
+      </h2>
+      <p id="lock-subtitle" style="margin:6px 0 18px;font-size:0.84rem;color:var(--ink-secondary);">
+        Ingresa tu clave de acceso para abrir el control de producción.
+      </p>
+
+      <div id="lock-error-msg" class="lock-error is-hidden"></div>
+
+      <form id="form-lock-pin" onsubmit="submitLockScreenPin(event)" style="text-align:left;">
+        <label for="input-lock-pin" class="field-label">Clave / PIN de Equipo</label>
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input
+            id="input-lock-pin"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Escribe tu clave secreta..."
+            class="input-control mono"
+            style="flex:1;"
+          />
+          <button
+            id="btn-toggle-pin-eye"
+            type="button"
+            class="btn"
+            onclick="toggleLockPinVisibility()"
+            title="Mostrar u ocultar clave"
+          >
+            Ver
+          </button>
+        </div>
+        <button id="btn-unlock-submit" type="submit" class="btn-primary">
+          Desbloquear Aplicación
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="main-app-shell" class="app-container no-print is-hidden">
     <!-- Asistente automático de instalación como App (desaparece al abrir desde el ícono instalado) -->
     <div id="pwa-install-banner" class="install-banner is-hidden">
       <div id="pwa-install-text" style="font-size:0.84rem;line-height:1.45;flex:1;min-width:220px;"></div>
@@ -87,6 +132,9 @@
         <span id="storage-indicator" class="storage-note">Nube conectada</span>
         <button id="btn-open-cloud" type="button" class="btn gold-panel" onclick="openCloudModal()">
           <span id="cloud-btn-label">Nube Google Drive ✓</span>
+        </button>
+        <button id="btn-lock-session" type="button" class="btn" onclick="lockAppSession()" title="Cerrar sesión y pedir clave">
+          Bloquear
         </button>
       </div>
     </nav>
@@ -458,8 +506,18 @@
   <script src="./app.js"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          });
+        }).catch(() => {});
       });
     }
   </script>

@@ -1391,15 +1391,9 @@ async function fullCloudSync(showFeedback = false) {
     cloudSyncInProgress = false;
     updateCloudIndicatorUI();
     if (cloudPinRequired) {
-      if (detailEl) {
-        detailEl.textContent = '🔒 Tu planilla está protegida con PIN_EQUIPO. Ingresa tu clave arriba y presiona "Guardar y Sincronizar Todo".';
-      }
-      if (!window.__pinModalAutoOpened) {
-        window.__pinModalAutoOpened = true;
-        window.openCloudModal();
-      } else if (showFeedback) {
-        showToast('Clave / PIN incorrecto. Verifica el valor de PIN_EQUIPO en tu planilla.');
-      }
+      cloudConfig.pin = '';
+      SafeStorage.set(STORAGE_KEY_CLOUD, cloudConfig);
+      enforceAppLockScreen('Se requiere tu clave de acceso (PIN_EQUIPO) para continuar.');
       return;
     }
     if (detailEl && showFeedback) {
@@ -1636,6 +1630,178 @@ function initInstallBanner() {
   });
 }
 
+const STORAGE_KEY_PIN_VERIFIED = 'pupuya_pin_verified_v1';
+
+function showAppUnlocked() {
+  const lockEl = document.getElementById('auth-lock-screen');
+  const shellEl = document.getElementById('main-app-shell');
+  if (lockEl) lockEl.classList.add('is-hidden');
+  if (shellEl) shellEl.classList.remove('is-hidden');
+  SafeStorage.set(STORAGE_KEY_PIN_VERIFIED, true);
+}
+
+function enforceAppLockScreen(errorMsg = '') {
+  const lockEl = document.getElementById('auth-lock-screen');
+  const shellEl = document.getElementById('main-app-shell');
+  const errEl = document.getElementById('lock-error-msg');
+  const batchModal = document.getElementById('batch-modal-backdrop');
+  const cloudModal = document.getElementById('cloud-modal-backdrop');
+
+  if (shellEl) shellEl.classList.add('is-hidden');
+  if (batchModal) batchModal.classList.add('is-hidden');
+  if (cloudModal) cloudModal.classList.add('is-hidden');
+  if (lockEl) lockEl.classList.remove('is-hidden');
+  SafeStorage.set(STORAGE_KEY_PIN_VERIFIED, false);
+
+  if (errEl) {
+    if (errorMsg) {
+      errEl.textContent = errorMsg;
+      errEl.classList.remove('is-hidden');
+    } else {
+      errEl.classList.add('is-hidden');
+    }
+  }
+}
+
+window.toggleLockPinVisibility = function toggleLockPinVisibility() {
+  const inp = document.getElementById('input-lock-pin');
+  const btn = document.getElementById('btn-toggle-pin-eye');
+  if (!inp || !btn) return;
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    btn.textContent = 'Ocultar';
+  } else {
+    inp.type = 'password';
+    btn.textContent = 'Ver';
+  }
+};
+
+window.lockAppSession = function lockAppSession() {
+  cloudConfig.pin = '';
+  SafeStorage.set(STORAGE_KEY_CLOUD, cloudConfig);
+  SafeStorage.set(STORAGE_KEY_PIN_VERIFIED, false);
+  const inp = document.getElementById('input-lock-pin');
+  if (inp) inp.value = '';
+  enforceAppLockScreen('');
+};
+
+window.submitLockScreenPin = async function submitLockScreenPin(event) {
+  if (event) event.preventDefault();
+  const inp = document.getElementById('input-lock-pin');
+  const btn = document.getElementById('btn-unlock-submit');
+  const errEl = document.getElementById('lock-error-msg');
+  const pin = inp ? inp.value.trim() : '';
+
+  if (!pin) {
+    if (errEl) {
+      errEl.textContent = 'Por favor escribe tu clave de acceso.';
+      errEl.classList.remove('is-hidden');
+    }
+    return;
+  }
+
+  const url = getEffectiveCloudUrl();
+  if (!url) {
+    showAppUnlocked();
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Verificando clave...';
+  }
+  if (errEl) errEl.classList.add('is-hidden');
+
+  try {
+    let res;
+    if (batches.length > 0 || pendingCloudSync) {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'syncAll',
+          pin,
+          recipeParams,
+          batches
+        })
+      });
+    } else {
+      const sep = url.includes('?') ? '&' : '?';
+      res = await fetch(`${url}${sep}action=pull&pin=${encodeURIComponent(pin)}`);
+    }
+
+    const data = await res.json();
+    if (!data || !data.ok) {
+      throw new Error((data && data.error) || 'Clave incorrecta.');
+    }
+
+    cloudConfig.pin = pin;
+    SafeStorage.set(STORAGE_KEY_CLOUD, cloudConfig);
+    cloudPinRequired = false;
+    pendingCloudSync = false;
+    SafeStorage.set(STORAGE_KEY_PENDING_SYNC, false);
+    applyServerState(data);
+    updateCloudIndicatorUI();
+    if (inp) inp.value = '';
+    showAppUnlocked();
+    initInstallBanner();
+    showToast('Acceso autorizado · Sincronizado con Google Drive.');
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = /PIN/i.test(err.message || '')
+        ? 'Clave incorrecta. Verifica el valor de PIN_EQUIPO en la pestaña Parametros de tu planilla.'
+        : `No se pudo verificar (${err.message || 'revisa tu conexión a internet'}).`;
+      errEl.classList.remove('is-hidden');
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Desbloquear Aplicación';
+    }
+  }
+};
+
+async function checkInitialGate() {
+  const url = getEffectiveCloudUrl();
+  if (!url) {
+    showAppUnlocked();
+    initInstallBanner();
+    return;
+  }
+
+  // Si este equipo ya desbloqueó antes con su clave guardada, entra directo y valida en segundo plano
+  if (cloudConfig.pin && SafeStorage.get(STORAGE_KEY_PIN_VERIFIED)) {
+    showAppUnlocked();
+    initInstallBanner();
+    fullCloudSync(false);
+    return;
+  }
+
+  // Si no tiene clave guardada, probamos silenciosamente por si PIN_EQUIPO estuviera vacío;
+  // mientras tanto la pantalla permanece 100% bloqueada.
+  enforceAppLockScreen('');
+  const sub = document.getElementById('lock-subtitle');
+  if (sub) sub.textContent = 'Verificando seguridad con Google Drive...';
+  try {
+    const sep = url.includes('?') ? '&' : '?';
+    const res = await fetch(`${url}${sep}action=pull&pin=`);
+    const data = await res.json();
+    if (data && data.ok) {
+      applyServerState(data);
+      updateCloudIndicatorUI();
+      showAppUnlocked();
+      initInstallBanner();
+      return;
+    }
+  } catch (_) {}
+
+  if (sub) {
+    sub.textContent = 'Ingresa tu clave privada (PIN_EQUIPO) para acceder al control de producción.';
+  }
+  const inp = document.getElementById('input-lock-pin');
+  if (inp) setTimeout(() => inp.focus(), 80);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   batches = batches.map(normalizeBatchStages);
   syncRecipeInputs();
@@ -1648,21 +1814,19 @@ document.addEventListener('DOMContentLoaded', () => {
   window.updatePpmBadge();
   persistBatches();
   refreshAllViews();
-  initInstallBanner();
 
-  if (getEffectiveCloudUrl()) {
-    fullCloudSync(false);
-  }
+  checkInitialGate();
+
   window.addEventListener('online', () => {
-    if (getEffectiveCloudUrl()) fullCloudSync(false);
+    if (getEffectiveCloudUrl() && SafeStorage.get(STORAGE_KEY_PIN_VERIFIED)) fullCloudSync(false);
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && getEffectiveCloudUrl()) {
+    if (document.visibilityState === 'visible' && getEffectiveCloudUrl() && SafeStorage.get(STORAGE_KEY_PIN_VERIFIED)) {
       fullCloudSync(false);
     }
   });
   setInterval(() => {
-    if (document.visibilityState === 'visible' && getEffectiveCloudUrl()) {
+    if (document.visibilityState === 'visible' && getEffectiveCloudUrl() && SafeStorage.get(STORAGE_KEY_PIN_VERIFIED)) {
       fullCloudSync(false);
     }
   }, 45000);

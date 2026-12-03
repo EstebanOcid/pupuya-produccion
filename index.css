@@ -777,6 +777,56 @@ body {
   color: #fff;
 }
 
+.lock-screen-overlay {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background: radial-gradient(circle at top, #1f4730 0%, #11291b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.lock-card {
+  width: 100%;
+  max-width: 410px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(212, 175, 90, 0.55);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.38);
+  text-align: center;
+}
+
+.lock-logo-box {
+  background: #163623;
+  border: 1px solid rgba(212, 175, 90, 0.65);
+  border-radius: var(--radius-md);
+  padding: 12px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.lock-logo-box svg {
+  height: 54px;
+  width: auto;
+  display: block;
+}
+
+.lock-error {
+  background: hsla(6, 70%, 50%, 0.1);
+  border: 1px solid hsla(6, 66%, 44%, 0.38);
+  color: var(--status-danger);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
 @media all and (display-mode: standalone) {
   .app-container {
     padding-top: calc(16px + env(safe-area-inset-top, 0px));
