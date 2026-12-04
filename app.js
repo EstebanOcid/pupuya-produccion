@@ -588,7 +588,10 @@ window.updateRecipeParams = function updateRecipeParams() {
 };
 
 window.resetDefaultRecipe = function resetDefaultRecipe() {
-  recipeParams = Object.assign({}, DEFAULT_RECIPE);
+  const keepBridge = recipeParams && recipeParams.ovandoPackagingState
+    ? { ovandoPackagingState: recipeParams.ovandoPackagingState }
+    : {};
+  recipeParams = Object.assign({}, DEFAULT_RECIPE, keepBridge);
   SafeStorage.set(STORAGE_KEY_PARAMS, recipeParams);
   syncRecipeInputs();
   window.recalculateForm();
@@ -1427,7 +1430,6 @@ async function fullCloudSync(showFeedback = false) {
         body: JSON.stringify({
           action: 'syncAll',
           pin: cloudConfig.pin || '',
-          recipeParams,
           batches
         })
       });
@@ -1791,7 +1793,6 @@ window.submitLockScreenPin = async function submitLockScreenPin(event) {
         body: JSON.stringify({
           action: 'syncAll',
           pin,
-          recipeParams,
           batches
         })
       });
